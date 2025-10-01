@@ -1,0 +1,4 @@
+-- AlterTable
+ALTER TABLE "diagrams" ADD COLUMN     "content" TEXT,
+ADD COLUMN     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ALTER COLUMN "state_json" DROP NOT NULL;
