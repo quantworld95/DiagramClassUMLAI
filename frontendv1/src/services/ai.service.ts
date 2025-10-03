@@ -50,4 +50,30 @@ export class AIService {
       body: JSON.stringify(dto),
     });
   }
+
+  /**
+   * Generar diagrama UML con IA desde audio
+   */
+  static async generateDiagramFromAudio(projectId: number, audioBlob: Blob): Promise<AIResponseDto> {
+    const formData = new FormData();
+    formData.append('audio', audioBlob, 'recording.webm');
+    formData.append('projectId', projectId.toString());
+
+    const token = localStorage.getItem('token');
+    
+    const response = await fetch(`${this.API_BASE_URL}/ai/generate-diagram-from-audio`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+      },
+      body: formData,
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(`HTTP error! status: ${response.status} - ${errorText}`);
+    }
+
+    return response.json();
+  }
 }

@@ -1,17 +1,27 @@
 import { Injectable, NotFoundException, ForbiddenException, Logger } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '@/common/prisma/prisma.service';
 import { GeminiService } from './gemini/gemini.service';
 import { GenerateDiagramDto, AIResponseDto } from './dto';
 import { GEMINI_CONFIG } from './gemini/config/gemini.config';
+import { GoogleGenAI } from '@google/genai';
 
 @Injectable()
 export class AIService {
   private readonly logger = new Logger(AIService.name);
+  private genai: GoogleGenAI;
 
   constructor(
     private readonly prisma: PrismaService,
     private readonly geminiService: GeminiService,
-  ) {}
+    private readonly configService: ConfigService,
+  ) {
+    const apiKey = this.configService.get<string>('GEMINI_API_KEY');
+    if (!apiKey) {
+      throw new Error('GEMINI_API_KEY not found in environment variables');
+    }
+    this.genai = new GoogleGenAI({ apiKey });
+  }
 
   async generateDiagram(dto: GenerateDiagramDto, userId: number): Promise<AIResponseDto> {
     // Verificar si el usuario es SUPERADMIN
@@ -87,5 +97,62 @@ export class AIService {
       metadata,
       diagram: diagramInfo,
     };
+  }
+
+  async transcribeAudio(audioBuffer: Buffer, mimeType: string): Promise<string> {
+    this.logger.log(`Audio size: ${audioBuffer.length} bytes, mimeType: ${mimeType}`);
+
+    const base64Audio = audioBuffer.toString('base64');
+
+    const prompt = {
+      role: 'user',
+      parts: [
+        {
+          text: 'Transcribe este audio en español. Es una descripción para generar un diagrama UML. Transcribe solo el texto hablado, sin agregar comentarios adicionales.',
+        },
+        {
+          inlineData: {
+            mimeType,
+            data: base64Audio,
+          },
+        },
+      ],
+    };
+
+    // Lista de modelos en orden de preferencia
+    const models = [
+      'gemini-2.5-pro',
+      'gemini-2.0-flash-exp',
+      'gemini-1.5-pro',
+      'gemini-1.5-flash',
+      'gemini-pro',
+    ];
+
+    // Intentar con cada modelo hasta que uno funcione
+    for (const model of models) {
+      try {
+        this.logger.log(`Attempting transcription with ${model}...`);
+        
+        const response = await this.genai.models.generateContent({
+          model,
+          contents: prompt,
+        });
+
+        const transcription = response.text.trim();
+        this.logger.log(`✅ Audio transcribed successfully with ${model}: ${transcription.substring(0, 100)}...`);
+        return transcription;
+      } catch (error) {
+        this.logger.warn(`❌ ${model} failed: ${error.message}`);
+        
+        // Si es el último modelo, lanzar el error
+        if (model === models[models.length - 1]) {
+          this.logger.error('All Gemini models failed to transcribe audio');
+          throw error;
+        }
+        
+        // Continuar con el siguiente modelo
+        this.logger.log(`Trying next model...`);
+      }
+    }
   }
 }

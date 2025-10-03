@@ -8,6 +8,7 @@ import { GEMINI_CONFIG } from './config/gemini.config';
 export class GeminiService {
   private readonly logger = new Logger(GeminiService.name);
   private genai: GoogleGenAI;
+  private cachedSystemPrompt: string;
 
   constructor(private configService: ConfigService) {
     const apiKey = this.configService.get<string>('GEMINI_API_KEY');
@@ -16,19 +17,26 @@ export class GeminiService {
     }
     this.genai = new GoogleGenAI({ apiKey });
     this.logger.log('Gemini AI client initialized');
+    this.initializeSystemPrompt();
+  }
+
+  private initializeSystemPrompt() {
+    const fewShotsContext = FEW_SHOTS.map(shot => 
+      `Ejemplo:\nUsuario: ${shot.user}\nModelo: ${shot.model}`
+    ).join('\n\n');
+
+    this.cachedSystemPrompt = `${SYSTEM_INSTRUCTION}
+
+${fewShotsContext}`;
+    
+    this.logger.log('System prompt cached in memory (reduces processing overhead)');
   }
 
   async generateDiagram(prompt: string): Promise<{ mermaidCode: string; tokensUsed?: number; cacheHit: boolean }> {
     try {
       this.logger.log('Generating diagram with Gemini...');
 
-      const fewShotsContext = FEW_SHOTS.map(shot => 
-        `Ejemplo:\nUsuario: ${shot.user}\nModelo: ${shot.model}`
-      ).join('\n\n');
-
-      const fullPrompt = `${SYSTEM_INSTRUCTION}
-
-${fewShotsContext}
+      const fullPrompt = `${this.cachedSystemPrompt}
 
 Ahora genera el diagrama para:
 ${prompt}`;
@@ -48,7 +56,7 @@ ${prompt}`;
       return {
         mermaidCode: mermaidCode.trim(),
         tokensUsed: response.usageMetadata?.totalTokenCount,
-        cacheHit: response.usageMetadata?.cachedContentTokenCount > 0,
+        cacheHit: false, // Caché local en memoria, no caché de Gemini API
       };
     } catch (error) {
       this.logger.error('Failed to generate diagram', error);

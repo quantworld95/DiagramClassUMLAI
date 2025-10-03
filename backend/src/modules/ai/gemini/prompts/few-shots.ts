@@ -30,29 +30,6 @@ Grupo "1" --> "1..*" InscripcionGrupo : agrupa`
   },
   
   {
-    user: `Dominio: atencion medica ambulatoria. Objetivo: citas, historia clinica y recetas. Clases: Paciente, Medico, Cita, HistoriaClinica, Receta, Medicamento. Relaciones (lenguaje natural):
-- Un Paciente agenda varias Citas; un Medico atiende muchas Citas.
-- Cada Paciente tiene una unica HistoriaClinica.
-- Una Cita puede generar una Receta (o no).
-- Cada Receta detalla uno o mas Medicamentos con dosis/indicaciones por item.`,
-    
-    model: `classDiagram
-class Paciente { nombre: string; documento: string }
-class Medico { nombre: string; especialidad: string }
-class Cita { fechaHora: datetime; estado: string; motivo: string }
-class HistoriaClinica { numero: string; creadaEn: datetime }
-class Receta { fechaEmision: date; observaciones: string }
-class RecetaItem { dosis: string; indicaciones: string }
-class Medicamento { nombre: string; presentacion: string }
-Paciente "1" --> "1..*" Cita : agenda
-Medico "1" --> "1..*" Cita : atiende
-Paciente "1" --> "1" HistoriaClinica : posee
-Cita "1" --> "0..1" Receta : genera
-Receta "1" --* "1..*" RecetaItem : se compone de
-RecetaItem "1" --> "1" Medicamento : prescribe`
-  },
-  
-  {
     user: `Dominio: app de delivery. Objetivo: pedidos, pago y entrega. Clases: Cliente, DireccionEntrega, Restaurante, Plato, Pedido, Pago. Relaciones (lenguaje natural):
 - Un Cliente registra varias DireccionEntrega.
 - Un Cliente realiza varios Pedido; cada Pedido es atendido por un unico Restaurante.

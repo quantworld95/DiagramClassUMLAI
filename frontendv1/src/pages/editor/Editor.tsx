@@ -397,6 +397,7 @@ Usuario "1" --> "0..*" Diagrama : edita
           onGenerate={handleAIGenerate}
           isLoading={isAIGenerating}
           error={aiError}
+          projectId={projectId ? parseInt(projectId) : 0}
         />
       </div>
     </Layout>

@@ -519,3 +519,97 @@
   margin: 0;
   font-size: 0.875rem;
 }
+
+/* Estilos para botón de micrófono y grabación de audio */
+.ai-textarea-container {
+  position: relative;
+  margin-bottom: 0.5rem;
+}
+
+.ai-mic-button {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  border: none;
+  background-color: #7c3aed;
+  color: white;
+  font-size: 1.25rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.ai-mic-button:hover:not(:disabled) {
+  background-color: #6d28d9;
+  transform: scale(1.05);
+}
+
+.ai-mic-button:disabled {
+  background-color: #d1d5db;
+  cursor: not-allowed;
+}
+
+.ai-mic-button.recording {
+  background-color: #dc2626;
+  animation: pulse 1.5s infinite;
+}
+
+.ai-mic-button.recording:hover:not(:disabled) {
+  background-color: #b91c1c;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+.ai-recording-indicator {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  color: #dc2626;
+  margin-bottom: 0.75rem;
+}
+
+.recording-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  background-color: #dc2626;
+  border-radius: 50%;
+  animation: blink 1s infinite;
+}
+
+@keyframes blink {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
+
+.ai-processing-indicator {
+  padding: 0.5rem 0.75rem;
+  background-color: #eff6ff;
+  border: 1px solid #dbeafe;
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  color: #1e40af;
+  margin-bottom: 0.75rem;
+  text-align: center;
+}
