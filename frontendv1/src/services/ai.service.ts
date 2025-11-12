@@ -4,9 +4,20 @@ export interface GenerateDiagramDto {
 }
 
 export interface AIResponseDto {
+  success: boolean;
   mermaidCode: string;
-  tokensUsed?: number;
-  cacheHit?: boolean;
+  prompt: string;
+  metadata: {
+    generatedAt: string;
+    model: string;
+    tokensUsed?: number;
+    cacheHit: boolean;
+  };
+  diagram?: {
+    id: number;
+    title: string;
+    type: string;
+  };
 }
 
 export class AIService {

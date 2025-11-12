@@ -48,7 +48,7 @@ export const Workspace: React.FC = () => {
 
   const handleEditProject = (projectId: string) => {
     console.log('✏️ Editando proyecto:', projectId);
-    // TODO: Implementar edición de proyecto
+    navigate(`/editor1/${projectId}`);
   };
 
   const handleDeleteProject = async (projectId: string) => {

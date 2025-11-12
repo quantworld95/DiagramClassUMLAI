@@ -9,9 +9,11 @@ import { ProjectsModule } from '@/modules/projects/projects.module';
 import { InvitationsModule } from '@/modules/invitations/invitations.module';
 import { AIModule } from '@/modules/ai/ai.module';
 import { DiagramsModule } from '@/modules/diagrams/diagrams.module';
+import { ChatbotAi2Module } from '@/modules/chatbotai2/chatbotai2.module';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 import { AppController } from './app.controller';
 import config from '@/config';
+import { PruebaModule } from '@/modules/prueba/prueba.module';
 
 @Module({
   imports: [
@@ -27,6 +29,8 @@ import config from '@/config';
     InvitationsModule,
     AIModule,
     DiagramsModule,
+    ChatbotAi2Module,
+    PruebaModule,
   ],
   controllers: [AppController],
         providers: [

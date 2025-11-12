@@ -2,6 +2,7 @@ import React from 'react';
 
 interface ToolbarProps {
   onSave: () => void;
+  onParse: () => void;
   onUseAI: () => void;
   onUndo: () => void;
   onRedo: () => void;
@@ -17,6 +18,7 @@ interface ToolbarProps {
 
 export const Toolbar: React.FC<ToolbarProps> = ({
   onSave,
+  onParse,
   onUseAI,
   onUndo,
   onRedo,
@@ -59,6 +61,14 @@ export const Toolbar: React.FC<ToolbarProps> = ({
         className={`save-button ${isSaving ? 'disabled' : ''}`}
       >
         {isSaving ? 'Guardando...' : 'Guardar'}
+      </button>
+
+      <button
+        onClick={onParse}
+        className="toolbar-button"
+        title="Parsear diagrama y mostrar AST en consola"
+      >
+        🧩 Parsear
       </button>
 
       <div className="toolbar-separator" />

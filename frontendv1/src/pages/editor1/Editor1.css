@@ -1,0 +1,764 @@
+/* Editor1 Styles - Regular CSS instead of Tailwind */
+
+/* Eliminar efectos de sombra en las relaciones UML */
+.react-flow__edge-path {
+  filter: none !important;
+  stroke-dasharray: none !important;
+  stroke-linecap: round !important;
+  stroke-linejoin: round !important;
+}
+
+.react-flow__edge {
+  filter: none !important;
+}
+
+.react-flow__edge-path:hover {
+  filter: none !important;
+}
+
+/* Permitir interacción con edges */
+.react-flow__edge-interaction {
+  stroke: transparent;
+  pointer-events: stroke;
+  z-index: 999 !important;
+}
+
+/* Asegurar que los edges estén por encima de los nodos para interacción */
+.react-flow__edge {
+  z-index: 999 !important;
+}
+
+.react-flow__node {
+  z-index: 1;
+  pointer-events: auto;
+}
+
+/* Mejorar la interacción con edges cortos */
+.react-flow__node .react-flow__handle {
+  pointer-events: auto;
+}
+
+/* Crear un espacio adicional alrededor de los edges */
+.react-flow__edge-wrapper {
+  position: relative;
+}
+
+/* Hacer que el path del edge bloquee la interacción con nodos */
+.react-flow__edge-path {
+  pointer-events: none;
+}
+
+/* Visualización de edge seleccionado */
+.react-flow__edge.selected .react-flow__edge-path {
+  stroke: #3b82f6 !important;
+  stroke-width: 1 !important;
+  opacity: 1 !important;
+}
+
+.react-flow__edge.selected {
+  filter: none !important;
+  opacity: 1 !important;
+}
+
+/* Asegurar que el edge tenga una clase de selección visible */
+.react-flow__edge-path {
+  transition: stroke 0.2s ease;
+}
+
+/* Estilos para labels de edges */
+.nodrag.nopan {
+  font-size: 11px !important;
+}
+
+.nodrag.nopan div {
+  font-size: 11px !important;
+}
+
+.editor1-container {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: #f3f4f6;
+}
+
+.editor1-header {
+  background-color: white;
+  border-bottom: 1px solid #e5e7eb;
+  padding: 0.75rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.editor1-header-left {
+  display: flex;
+  align-items: center;
+}
+
+.editor1-header-title {
+  margin-left: 1rem;
+  font-size: 1.125rem;
+  font-weight: 500;
+  color: #111827;
+}
+
+.editor1-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.editor1-main {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+
+.editor1-left-panel {
+  width: 20%;
+  background-color: white;
+  border-right: 1px solid #e5e7eb;
+}
+
+.editor1-canvas {
+  flex: 1;
+  background-color: white;
+}
+
+.editor1-right-panel {
+  width: 20%;
+  background-color: white;
+  border-left: 1px solid #e5e7eb;
+}
+
+/* Header Styles */
+.header-button {
+  padding: 0.5rem 1rem;
+  border: 1px solid #8b5cf6;
+  color: #8b5cf6;
+  border-radius: 0.5rem;
+  background-color: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: background-color 0.2s;
+}
+
+.header-button:hover {
+  background-color: #f3e8ff;
+}
+
+.header-button-primary {
+  background-color: #8b5cf6;
+  color: white;
+}
+
+.header-button-primary:hover {
+  background-color: #7c3aed;
+}
+
+/* Left Panel Styles */
+.left-panel {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.panel-section {
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.panel-header {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: transparent;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.panel-header:hover {
+  background-color: #f9fafb;
+}
+
+.panel-title {
+  font-weight: 500;
+  color: #111827;
+}
+
+.panel-content {
+  padding: 1rem;
+  padding-bottom: 1rem;
+}
+
+/* Panel content con scroll para propiedades de edge */
+.panel-content.scrollable {
+  max-height: 400px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.panel-content.scrollable::-webkit-scrollbar {
+  width: 6px;
+}
+
+.panel-content.scrollable::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 3px;
+}
+
+.panel-content.scrollable::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 3px;
+}
+
+.panel-content.scrollable::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+.toolbox-items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.toolbox-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  background-color: transparent;
+  border: none;
+  cursor: pointer;
+  border-radius: 0.5rem;
+  transition: background-color 0.2s;
+}
+
+.toolbox-item:hover {
+  background-color: #f9fafb;
+}
+
+.toolbox-item-active {
+  background-color: #e0e7ff !important;
+  color: #8b5cf6 !important;
+  border: 2px solid #8b5cf6 !important;
+}
+
+.toolbox-item-active .toolbox-item-icon {
+  color: #8b5cf6 !important;
+}
+
+.toolbox-item-active .toolbox-item-text {
+  color: #8b5cf6 !important;
+}
+
+.toolbox-item-icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.toolbox-item-text {
+  font-size: 0.875rem;
+  color: #374151;
+}
+
+/* Estilos para atributos y métodos */
+.attribute-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem;
+  background-color: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.375rem;
+  margin-bottom: 0.25rem;
+}
+
+.attribute-text {
+  font-size: 0.875rem;
+  color: #374151;
+  flex: 1;
+}
+
+.remove-attribute-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.25rem;
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 0.25rem;
+  color: #dc2626;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.remove-attribute-button:hover {
+  background-color: #fecaca;
+  color: #b91c1c;
+}
+
+.attribute-input {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.add-attribute-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem;
+  background-color: #10b981;
+  border: 1px solid #10b981;
+  border-radius: 0.375rem;
+  color: white;
+  cursor: pointer;
+  transition: all 0.2s;
+  min-width: 2.5rem;
+}
+
+.add-attribute-button:hover:not(:disabled) {
+  background-color: #059669;
+  border-color: #059669;
+}
+
+.add-attribute-button:disabled {
+  background-color: #d1d5db;
+  border-color: #d1d5db;
+  cursor: not-allowed;
+}
+
+/* Los marcadores se manejan directamente en el componente UMLRelationshipEdge */
+
+/* Los marcadores SVG se manejan directamente en el componente */
+
+.ai-assistant {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.ai-welcome {
+  margin-bottom: 1rem;
+}
+
+.ai-welcome-text {
+  font-size: 0.875rem;
+  color: #4b5563;
+  margin-bottom: 0.75rem;
+}
+
+.ai-examples {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  color: #6b7280;
+}
+
+.ai-input-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.ai-textarea {
+  width: 100%;
+  height: 6rem;
+  padding: 0.75rem;
+  border: 1px solid #d1d5db;
+  border-radius: 0.5rem;
+  resize: none;
+  outline: none;
+  font-family: inherit;
+}
+
+.ai-textarea:focus {
+  outline: 2px solid #8b5cf6;
+  border-color: transparent;
+}
+
+.ai-buttons {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.ai-send-button {
+  flex: 1;
+  padding: 0.5rem 0.75rem;
+  background-color: #8b5cf6;
+  color: white;
+  border-radius: 0.5rem;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  transition: background-color 0.2s;
+}
+
+.ai-send-button:hover {
+  background-color: #7c3aed;
+}
+
+.ai-audio-button {
+  padding: 0.5rem 0.75rem;
+  background-color: #8b5cf6;
+  color: white;
+  border-radius: 0.5rem;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.ai-audio-button:hover {
+  background-color: #7c3aed;
+}
+
+/* Right Panel Styles */
+.right-panel {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.form-group {
+  margin-bottom: 1rem;
+}
+
+.form-label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #374151;
+  margin-bottom: 0.5rem;
+}
+
+.form-input {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #d1d5db;
+  border-radius: 0.5rem;
+  outline: none;
+  font-family: inherit;
+}
+
+.form-input:focus {
+  outline: 2px solid #8b5cf6;
+  border-color: transparent;
+}
+
+.form-select {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #d1d5db;
+  border-radius: 0.5rem;
+  outline: none;
+  font-family: inherit;
+  background-color: white;
+}
+
+.form-select:focus {
+  outline: 2px solid #8b5cf6;
+  border-color: transparent;
+}
+
+.color-palette {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.color-button {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.25rem;
+  border: 2px solid #d1d5db;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+
+.color-button:hover {
+  border-color: #8b5cf6;
+}
+
+.attribute-input {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.attribute-input input {
+  flex: 1;
+}
+
+.add-attribute-button {
+  padding: 0.5rem 0.75rem;
+  background-color: #8b5cf6;
+  color: white;
+  border-radius: 0.5rem;
+  border: none;
+  cursor: pointer;
+  font-size: 0.875rem;
+  transition: background-color 0.2s;
+}
+
+.add-attribute-button:hover {
+  background-color: #7c3aed;
+}
+
+/* Estilos para nodos UML */
+.uml-class-node {
+  background-color: white;
+  border: 2px solid #8b5cf6;
+  border-radius: 0.5rem;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  min-width: 100px; /* Reducido de 200px a 100px (50%) */
+  cursor: grab;
+  user-select: none;
+  transform: scale(0.5); /* Reducir el tamaño general al 50% */
+  transform-origin: top left;
+}
+
+.uml-class-node:active {
+  cursor: grabbing;
+}
+
+.uml-class-node-selected {
+  box-shadow: 0 0 0 2px #3b82f6;
+}
+
+.uml-class-header {
+  padding: 0.75rem;
+  font-weight: 600;
+  color: white;
+  border-radius: 0.375rem 0.375rem 0 0;
+}
+
+.uml-class-separator {
+  border-top: 1px solid #d1d5db;
+}
+
+.uml-class-attributes,
+.uml-class-methods {
+  padding: 0.75rem 0.25rem;
+}
+
+.uml-class-item {
+  font-size: 0.875rem;
+  color: #374151;
+  margin-bottom: 0.25rem;
+}
+
+.uml-class-visibility {
+  color: #6b7280;
+  margin-right: 0.25rem;
+}
+
+.uml-class-static {
+  margin-left: 0.25rem;
+  color: #2563eb;
+  font-weight: 600;
+}
+
+.uml-class-abstract {
+  margin-left: 0.25rem;
+  color: #dc2626;
+  font-weight: 600;
+}
+
+.uml-class-empty {
+  color: #9ca3af;
+  font-style: italic;
+}
+
+/* Estilos para el input de agregar atributo */
+.uml-class-add-attribute {
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.125rem;
+  padding: 0.125rem;
+  margin: 0.125rem 0;
+}
+
+.uml-class-add-attribute input {
+  border: 1px solid #8b5cf6;
+  border-radius: 0.125rem;
+  padding: 1px 3px;
+  font-size: 0.875rem;
+  background: white;
+  height: 20px;
+  width: 100%;
+}
+
+.uml-class-add-attribute input:focus {
+  outline: none;
+  border-color: #8b5cf6;
+  box-shadow: 0 0 0 1px #8b5cf6;
+}
+
+/* Estilos para selección y acciones de atributos */
+.uml-class-attribute-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.125rem 0;
+}
+
+.uml-class-item-selected {
+  background-color: #e0e7ff !important;
+  border: 2px solid #8b5cf6 !important;
+  border-radius: 0.25rem;
+  padding: 0.125rem 0.25rem;
+  box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.2);
+}
+
+.uml-class-attribute-actions {
+  display: flex !important;
+  gap: 0.25rem;
+  position: absolute;
+  left: calc(100% + 0.5rem);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 10000;
+  background: white;
+  border: 2px solid #8b5cf6;
+  border-radius: 0.25rem;
+  padding: 0.25rem;
+  box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
+  min-width: 80px;
+  pointer-events: auto;
+}
+
+.uml-class-action-btn {
+  width: 20px;
+  height: 20px;
+  border: none;
+  border-radius: 0.125rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  font-size: 10px;
+}
+
+.uml-class-action-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.uml-class-action-add {
+  background-color: #10b981;
+  color: white;
+}
+
+.uml-class-action-add:hover:not(:disabled) {
+  background-color: #059669;
+}
+
+.uml-class-action-delete {
+  background-color: #ef4444;
+  color: white;
+}
+
+.uml-class-action-delete:hover:not(:disabled) {
+  background-color: #dc2626;
+}
+
+.uml-class-action-up {
+  background-color: #3b82f6;
+  color: white;
+}
+
+.uml-class-action-up:hover:not(:disabled) {
+  background-color: #2563eb;
+}
+
+.uml-class-action-down {
+  background-color: #3b82f6;
+  color: white;
+}
+
+.uml-class-action-down:hover:not(:disabled) {
+  background-color: #2563eb;
+}
+
+/* Estilos para el cursor en modo de dibujo */
+.react-flow__pane {
+  cursor: inherit !important;
+}
+
+.react-flow__node {
+  cursor: inherit !important;
+}
+
+/* Asegurar que el cursor crosshair se aplique correctamente */
+.crosshair-mode {
+  cursor: crosshair !important;
+}
+
+.crosshair-mode * {
+  cursor: crosshair !important;
+}
+
+/* Estilos para el menú contextual */
+.context-menu-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 9999;
+  background: transparent;
+}
+
+.context-menu {
+  background: white;
+  border: 1px solid #d1d5db;
+  border-radius: 0.5rem;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  min-width: 180px;
+  padding: 0.25rem 0;
+  z-index: 10000;
+}
+
+.context-menu-option {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  font-size: 0.875rem;
+  color: #374151;
+}
+
+.context-menu-option:hover:not(.disabled) {
+  background-color: #f3f4f6;
+}
+
+.context-menu-option.disabled {
+  color: #9ca3af;
+  cursor: not-allowed;
+}
+
+.context-menu-icon {
+  width: 1rem;
+  height: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.context-menu-label {
+  flex: 1;
+}

@@ -7,6 +7,7 @@ import { Toolbar } from './components/Toolbar';
 import { AIAssistant } from './components/AIAssistant';
 import { useDiagram } from '../../hooks/useDiagram';
 import { AIService } from '../../services/ai.service';
+import mermaid from 'mermaid';
 import './Editor.css';
 
 export const Editor: React.FC = () => {
@@ -31,6 +32,8 @@ export const Editor: React.FC = () => {
   const [leftPanelWidth, setLeftPanelWidth] = useState(50); // Porcentaje
   const [isResizing, setIsResizing] = useState(false);
   const [isSidebarHidden, setIsSidebarHidden] = useState(false);
+  const [parseMessage, setParseMessage] = useState<string | null>(null);
+  const [parseError, setParseError] = useState<string | null>(null);
 
   // Debug: Verificar renderizado del componente
   console.log('🎨 Editor renderizando:', {
@@ -49,6 +52,77 @@ export const Editor: React.FC = () => {
     }, 1000);
 
     return () => clearTimeout(timer);
+  }, []);
+
+  const stringifyAst = (value: unknown) => {
+    const seen = new WeakSet<object>();
+
+    const toSerializable = (input: unknown): unknown => {
+      if (input === null || typeof input !== 'object') {
+        return input;
+      }
+
+      if (seen.has(input as object)) {
+        return '[Circular]';
+      }
+
+      if (Array.isArray(input)) {
+        seen.add(input);
+        return input.map((item) => toSerializable(item));
+      }
+
+      if (input instanceof Date) {
+        return input.toISOString();
+      }
+
+      if (input instanceof Map) {
+        seen.add(input);
+        return Array.from(input.entries()).map(([key, val]) => ({
+          key,
+          value: toSerializable(val),
+        }));
+      }
+
+      if (input instanceof Set) {
+        seen.add(input);
+        return Array.from(input.values()).map((item) => toSerializable(item));
+      }
+
+      const plain: Record<string, unknown> = {};
+      seen.add(input as object);
+
+      for (const key of Object.getOwnPropertyNames(input)) {
+        const descriptor = Object.getOwnPropertyDescriptor(input, key);
+        if (!descriptor || typeof descriptor.value === 'function') {
+          continue;
+        }
+        plain[key] = toSerializable(descriptor.value);
+      }
+
+      return plain;
+    };
+
+    return JSON.stringify(toSerializable(value), null, 2);
+  };
+
+  const downloadAstFile = (content: string) => {
+    const blob = new Blob([content], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `mermaid-ast-${Date.now()}.json`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
+  useEffect(() => {
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: 'default',
+      securityLevel: 'loose',
+    });
   }, []);
 
   // Cargar contenido del diagrama cuando se obtenga del backend
@@ -193,10 +267,10 @@ Usuario "1" --> "0..*" Diagrama : edita
       setIsAIOpen(false);
       
       // Mostrar información adicional si está disponible
-      if (response.tokensUsed) {
-        console.log(`📊 Tokens utilizados: ${response.tokensUsed}`);
+      if (response.metadata?.tokensUsed) {
+        console.log(`📊 Tokens utilizados: ${response.metadata.tokensUsed}`);
       }
-      if (response.cacheHit) {
+      if (response.metadata?.cacheHit) {
         console.log('🚀 Respuesta desde caché');
       }
       
@@ -234,6 +308,76 @@ Usuario "1" --> "0..*" Diagrama : edita
   };
 
   // Las funciones de zoom se manejan internamente en DiagramCanvas
+
+  const handleParseDiagram = async () => {
+    if (!mermaidCode.trim()) {
+      setParseError('El diagrama está vacío, no hay nada para parsear.');
+      setParseMessage(null);
+      return;
+    }
+
+    try {
+      setParseError(null);
+      const parsedResult = (await mermaid.parse(mermaidCode)) as unknown;
+      const ast =
+        typeof parsedResult === 'object' &&
+        parsedResult !== null &&
+        'parseDiagram' in parsedResult &&
+        (parsedResult as { parseDiagram: unknown }).parseDiagram !== undefined
+          ? (parsedResult as { parseDiagram: unknown }).parseDiagram
+          : parsedResult;
+
+      const mermaidApi = (mermaid as unknown as {
+        mermaidAPI?: {
+          getDiagramFromText?: (code: string, parseError?: boolean) => Promise<unknown>;
+        };
+      }).mermaidAPI;
+
+      let diagramInfo: unknown = null;
+      if (mermaidApi?.getDiagramFromText) {
+        try {
+          const diagram = await mermaidApi.getDiagramFromText(mermaidCode, true);
+          diagramInfo = diagram;
+        } catch (diagramError) {
+          console.warn('⚠️ No se pudo obtener información adicional del diagrama:', diagramError);
+        }
+      }
+
+      console.log('🧩 Resultado parseDiagram:', ast);
+      if (diagramInfo) {
+        console.log('🧾 Información de diagrama Mermaid:', diagramInfo);
+      }
+
+      const exportPayload = {
+        generatedAt: new Date().toISOString(),
+        mermaidCode,
+        ast,
+        diagramInfo,
+      };
+
+      const serializedAst = stringifyAst(exportPayload);
+      if (!serializedAst || serializedAst.trim() === '{}' || serializedAst.trim() === '') {
+        setParseMessage(null);
+        setParseError(
+          'El parseo se completó, pero no se pudo serializar información útil. Revisa la consola para detalles.'
+        );
+        return;
+      }
+
+      downloadAstFile(serializedAst);
+      setParseMessage(
+        `Diagrama parseado correctamente (${new Date().toLocaleTimeString()}). AST registrado en consola y descargado.`
+      );
+    } catch (error) {
+      console.error('❌ Error al parsear el diagrama Mermaid:', error);
+      const message =
+        error instanceof Error
+          ? error.message
+          : 'Error desconocido al parsear el diagrama';
+      setParseError(message);
+      setParseMessage(null);
+    }
+  };
 
   // Handlers para redimensionamiento de paneles
   const handleMouseDown = (e: React.MouseEvent) => {
@@ -330,10 +474,22 @@ Usuario "1" --> "0..*" Diagrama : edita
                 </span>
               </div>
             </div>
+
+            {(parseMessage || parseError) && (
+              <div style={{ marginTop: '0.5rem', fontSize: '0.75rem' }}>
+                {parseMessage && (
+                  <span style={{ color: '#047857' }}>{parseMessage}</span>
+                )}
+                {parseError && (
+                  <span style={{ color: '#dc2626' }}>{parseError}</span>
+                )}
+              </div>
+            )}
             
             {/* Toolbar */}
             <Toolbar
               onSave={handleSave}
+              onParse={handleParseDiagram}
               onUseAI={handleUseAI}
               onUndo={handleUndo}
               onRedo={handleRedo}

@@ -5,6 +5,7 @@ import { Register } from './pages/auth/Register';
 import { Dashboard } from './pages/dashboard/Dashboard';
 import { Workspace } from './pages/projects/Projects';
 import { Editor } from './pages/editor/Editor';
+import Editor1 from './pages/editor1/Editor1';
 import './App.css';
 
 function App() {
@@ -24,6 +25,7 @@ function App() {
           
           {/* Rutas del Editor */}
           <Route path="/editor/:projectId" element={<Editor />} />
+          <Route path="/editor1/:projectId" element={<Editor1 />} />
           
           {/* Redirección por defecto */}
           <Route path="/" element={<Navigate to="/login" replace />} />

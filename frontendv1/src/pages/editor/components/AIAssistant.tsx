@@ -1,5 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { AIService } from '../../../services/ai.service';
+import { convertWebmToMp3 } from '../../../utils/audioConverter';
 
 interface AIAssistantProps {
   isOpen: boolean;
@@ -46,28 +47,68 @@ export const AIAssistant: React.FC<AIAssistantProps> = ({
 
   const startRecording = async () => {
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const mediaRecorder = new MediaRecorder(stream);
+      const stream = await navigator.mediaDevices.getUserMedia({ 
+        audio: true  // Configuración simple sin restricciones
+      });
+      
+      // Intentar usar un formato más compatible
+      let options = {};
+      if (MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) {
+        options = { mimeType: 'audio/webm;codecs=opus' };
+      }
+      
+      const mediaRecorder = new MediaRecorder(stream, options);
+      console.log('🎙️ Formato de grabación:', mediaRecorder.mimeType);
+      console.log('🎤 Stream activo:', stream.active);
+      console.log('🔊 Tracks de audio:', stream.getAudioTracks().length);
+      
+      // Verificar que el track está habilitado
+      stream.getAudioTracks().forEach((track, index) => {
+        console.log(`🎵 Track ${index}:`, {
+          enabled: track.enabled,
+          muted: track.muted,
+          label: track.label,
+        });
+      });
       
       audioChunksRef.current = [];
       
       mediaRecorder.ondataavailable = (event) => {
+        console.log('📦 Chunk recibido:', event.data.size, 'bytes');
         if (event.data.size > 0) {
           audioChunksRef.current.push(event.data);
         }
       };
       
       mediaRecorder.onstop = async () => {
-        const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
+        const mimeType = mediaRecorder.mimeType || 'audio/webm;codecs=opus';
+        const audioBlob = new Blob(audioChunksRef.current, { type: mimeType });
+        console.log('🎤 Audio Blob creado:', audioBlob.size, 'bytes');
+        console.log('📊 Total chunks:', audioChunksRef.current.length);
+        console.log('🎵 Tipo MIME:', mimeType);
+        
+        if (audioBlob.size === 0) {
+          console.error('❌ El audio está vacío');
+          alert('No se grabó audio. Intenta de nuevo.');
+          return;
+        }
+        
+        if (audioBlob.size < 1000) {
+          console.warn('⚠️ El audio es muy corto (< 1KB)');
+          alert('El audio es muy corto. Graba por más tiempo.');
+          return;
+        }
+        
         await sendAudioToBackend(audioBlob);
         
         // Detener todas las pistas de audio
         stream.getTracks().forEach(track => track.stop());
       };
       
-      mediaRecorder.start();
+      mediaRecorder.start(100);  // Capturar chunks cada 100ms
       mediaRecorderRef.current = mediaRecorder;
       setIsRecording(true);
+      console.log('🎙️ Grabación iniciada');
     } catch (error) {
       console.error('Error al acceder al micrófono:', error);
       alert('No se pudo acceder al micrófono. Por favor, permite el acceso.');
@@ -84,12 +125,17 @@ export const AIAssistant: React.FC<AIAssistantProps> = ({
   const sendAudioToBackend = async (audioBlob: Blob) => {
     setIsProcessingAudio(true);
     try {
-      console.log('Enviando audio al backend...');
+      console.log('🔄 Convirtiendo audio webm → wav...');
+      
+      // Convertir webm a wav
+      const wavBlob = await convertWebmToMp3(audioBlob);  // La función ahora convierte a WAV
+      
+      console.log('📤 Enviando audio wav al backend...');
       console.log('Project ID:', projectId);
       
-      const result = await AIService.generateDiagramFromAudio(projectId, audioBlob);
+      const result = await AIService.generateDiagramFromAudio(projectId, wavBlob);
       
-      console.log('Respuesta del servidor:', result);
+      console.log('✅ Respuesta del servidor:', result);
 
       // Usar la transcripción como prompt si viene
       if (result.prompt) {
